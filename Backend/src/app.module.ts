@@ -14,6 +14,9 @@ import { CustomersModule } from './customers/customers.module';
 import { LeadsModule } from './leads/leads.module';
 import { PipelinesModule } from './pipelines/pipelines.module';
 import { DealsModule } from './deals/deals.module';
+import { TasksModule } from './tasks/tasks.module';
+import { MeetingsModule } from './meetings/meetings.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -32,9 +35,11 @@ import { DealsModule } from './deals/deals.module';
     LeadsModule,
     PipelinesModule,
     DealsModule,
+    TasksModule,
+    MeetingsModule,
+    NotificationsModule,
     // Next steps will add here, in order:
-    // TasksModule, EmailsModule, NotificationsModule, AiModule,
-    // BillingModule, AdminModule
+    // EmailsModule, AiModule, BillingModule, AdminModule
   ],
   controllers: [AppController],
   providers: [AppService],

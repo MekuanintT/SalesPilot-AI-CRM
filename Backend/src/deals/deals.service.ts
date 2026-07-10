@@ -1,11 +1,16 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateDealDto } from './dto/create-deal.dto';
 import { UpdateDealDto } from './dto/update-deal.dto';
 
 @Injectable()
 export class DealsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   async create(organizationId: string, dto: CreateDealDto) {
     await this.assertStageBelongsToPipeline(dto.pipelineId, dto.stageId, organizationId);
@@ -64,7 +69,7 @@ export class DealsService {
 
     const stage = await this.prisma.stage.findUnique({ where: { id: stageId } });
 
-    return this.prisma.deal.update({
+    const updated = await this.prisma.deal.update({
       where: { id },
       data: {
         stageId,
@@ -72,6 +77,18 @@ export class DealsService {
         closedAt: stage?.isWon || stage?.isLost ? new Date() : null,
       },
     });
+
+    if (deal.assignedUserId && stage) {
+      await this.notificationsService.create({
+        organizationId,
+        userId: deal.assignedUserId,
+        type: NotificationType.DEAL_STAGE_CHANGED,
+        title: `Deal moved to ${stage.name}`,
+        body: deal.title,
+      });
+    }
+
+    return updated;
   }
 
   async remove(organizationId: string, id: string) {

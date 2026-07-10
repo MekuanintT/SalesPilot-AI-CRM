@@ -1,15 +1,31 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { LeadStage } from '@prisma/client';
+import { LeadStage, NotificationType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
 
 @Injectable()
 export class LeadsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
-  create(organizationId: string, dto: CreateLeadDto) {
-    return this.prisma.lead.create({ data: { ...dto, organizationId } });
+  async create(organizationId: string, dto: CreateLeadDto) {
+    const lead = await this.prisma.lead.create({ data: { ...dto, organizationId } });
+
+    if (lead.assignedUserId) {
+      await this.notificationsService.create({
+        organizationId,
+        userId: lead.assignedUserId,
+        type: NotificationType.LEAD_ASSIGNED,
+        title: 'New lead assigned to you',
+        body: lead.source ? `Source: ${lead.source}` : undefined,
+      });
+    }
+
+    return lead;
   }
 
   findAll(organizationId: string, filters: { stage?: LeadStage; assignedUserId?: string } = {}) {
@@ -43,8 +59,19 @@ export class LeadsService {
   }
 
   async update(organizationId: string, id: string, dto: UpdateLeadDto) {
-    await this.findOne(organizationId, id);
-    return this.prisma.lead.update({ where: { id }, data: dto });
+    const existing = await this.findOne(organizationId, id);
+    const updated = await this.prisma.lead.update({ where: { id }, data: dto });
+
+    if (dto.assignedUserId && dto.assignedUserId !== existing.assignedUserId) {
+      await this.notificationsService.create({
+        organizationId,
+        userId: dto.assignedUserId,
+        type: NotificationType.LEAD_ASSIGNED,
+        title: 'Lead assigned to you',
+      });
+    }
+
+    return updated;
   }
 
   async updateStage(organizationId: string, id: string, stage: LeadStage) {
