@@ -55,4 +55,14 @@ export class MailService {
        <p>If you didn't request this, you can safely ignore this email. This link expires in 1 hour.</p>`,
     );
   }
+
+  sendInviteEmail(to: string, organizationName: string, link: string) {
+    return this.send(
+      to,
+      `You've been invited to join ${organizationName} on SalesPilot`,
+      `<p>You've been invited to join <strong>${organizationName}</strong> on SalesPilot CRM.</p>
+       <p><a href="${link}">${link}</a></p>
+       <p>This invite expires in 7 days.</p>`,
+    );
+  }
 }

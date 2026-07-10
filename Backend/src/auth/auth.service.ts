@@ -95,7 +95,12 @@ export class AuthService {
     return user;
   }
 
-  async login(user: { id: string; email: string; twoFactorEnabled: boolean }) {
+  async login(
+    user: { id: string; email: string; twoFactorEnabled: boolean },
+  ): Promise<
+    | { requiresTwoFactor: true; tempToken: string }
+    | { requiresTwoFactor: false; accessToken: string; refreshToken: string }
+  > {
     if (user.twoFactorEnabled) {
       const tempToken = await this.jwtService.signAsync(
         { sub: user.id, purpose: '2fa' } satisfies Jwt2faPayload,

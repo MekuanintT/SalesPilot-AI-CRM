@@ -7,8 +7,8 @@ import { ConfigService } from '@nestjs/config';
 export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   constructor(private readonly config: ConfigService) {
     super({
-      clientID: config.get<string>('oauth.github.clientId') ?? 'not-configured',
-      clientSecret: config.get<string>('oauth.github.clientSecret') ?? 'not-configured',
+      clientID: config.get<string>('oauth.github.clientId') || 'not-configured',
+      clientSecret: config.get<string>('oauth.github.clientSecret') || 'not-configured',
       callbackURL: config.get<string>('oauth.github.callbackUrl'),
       scope: ['user:email'],
     });

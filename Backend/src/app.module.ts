@@ -7,6 +7,13 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { MailModule } from './mail/mail.module';
 import { AuthModule } from './auth/auth.module';
+import { OrganizationsModule } from './organizations/organizations.module';
+import { CompaniesModule } from './companies/companies.module';
+import { ContactsModule } from './contacts/contacts.module';
+import { CustomersModule } from './customers/customers.module';
+import { LeadsModule } from './leads/leads.module';
+import { PipelinesModule } from './pipelines/pipelines.module';
+import { DealsModule } from './deals/deals.module';
 
 @Module({
   imports: [
@@ -18,8 +25,14 @@ import { AuthModule } from './auth/auth.module';
     UsersModule,
     MailModule,
     AuthModule,
+    OrganizationsModule,
+    CompaniesModule,
+    ContactsModule,
+    CustomersModule,
+    LeadsModule,
+    PipelinesModule,
+    DealsModule,
     // Next steps will add here, in order:
-    // OrganizationsModule, CustomersModule, LeadsModule, DealsModule,
     // TasksModule, EmailsModule, NotificationsModule, AiModule,
     // BillingModule, AdminModule
   ],

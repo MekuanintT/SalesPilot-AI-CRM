@@ -186,7 +186,7 @@ export class AuthController {
     const result = await this.authService.login(user);
     const frontendUrl = this.config.get<string>('frontendUrl');
 
-    if ('requiresTwoFactor' in result && result.requiresTwoFactor) {
+    if (result.requiresTwoFactor) {
       return res.redirect(`${frontendUrl}/login?tempToken=${result.tempToken}&twoFactor=true`);
     }
 
