@@ -17,6 +17,7 @@ import { DealsModule } from './deals/deals.module';
 import { TasksModule } from './tasks/tasks.module';
 import { MeetingsModule } from './meetings/meetings.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -38,8 +39,9 @@ import { NotificationsModule } from './notifications/notifications.module';
     TasksModule,
     MeetingsModule,
     NotificationsModule,
+    AiModule,
     // Next steps will add here, in order:
-    // EmailsModule, AiModule, BillingModule, AdminModule
+    // EmailsModule, BillingModule, AdminModule
   ],
   controllers: [AppController],
   providers: [AppService],

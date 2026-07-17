@@ -32,6 +32,9 @@ export default () => ({
     },
   },
   openaiApiKey: process.env.OPENAI_API_KEY,
+  ai: {
+    model: process.env.AI_MODEL ?? 'gpt-4o-mini',
+  },
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY,
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
