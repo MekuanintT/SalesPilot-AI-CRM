@@ -24,10 +24,11 @@ export class AiService {
     const apiKey = this.config.get<string>('openaiApiKey');
     if (!apiKey) {
       throw new BadRequestException(
-        'AI features are not configured yet: set OPENAI_API_KEY in the server .env file',
+        'AI features are not configured yet: set OPENAI_API_KEY (or a free provider key) in the server .env file',
       );
     }
-    if (!this.client) this.client = new OpenAI({ apiKey });
+    const baseURL = this.config.get<string>('ai.baseUrl');
+    if (!this.client) this.client = new OpenAI({ apiKey, ...(baseURL ? { baseURL } : {}) });
     return this.client;
   }
 

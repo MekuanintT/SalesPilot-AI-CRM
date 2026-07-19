@@ -34,6 +34,9 @@ export default () => ({
   openaiApiKey: process.env.OPENAI_API_KEY,
   ai: {
     model: process.env.AI_MODEL ?? 'gpt-4o-mini',
+    // Set AI_BASE_URL to use a free OpenAI-compatible provider instead of
+    // paid OpenAI, e.g. Groq: https://api.groq.com/openai/v1
+    baseUrl: process.env.AI_BASE_URL || undefined,
   },
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY,
