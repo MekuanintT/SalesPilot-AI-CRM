@@ -6,7 +6,9 @@ import compression from 'compression';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // rawBody: true keeps the raw request buffer available (req.rawBody) so the
+  // Stripe webhook controller can verify signatures. Required by Stripe's SDK.
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   const port = process.env.PORT ?? 4000;
   const apiPrefix = process.env.API_PREFIX ?? 'api';

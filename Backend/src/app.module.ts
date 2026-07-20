@@ -21,6 +21,7 @@ import { AiModule } from './ai/ai.module';
 import { EmailsModule } from './emails/emails.module';
 import { ReportsModule } from './reports/reports.module';
 import { AdminModule } from './admin/admin.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -46,7 +47,7 @@ import { AdminModule } from './admin/admin.module';
     EmailsModule,
     ReportsModule,
     AdminModule,
-    // Next step: BillingModule (Stripe)
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
