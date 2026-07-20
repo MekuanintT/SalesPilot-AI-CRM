@@ -1,0 +1,4 @@
+# Backend URL (used to build email open/click tracking links - must be publicly
+# reachable by whoever opens the email; for local dev this stays localhost and
+# tracking just won't fire from an external inbox, which is fine for testing)
+BACKEND_URL=http://localhost:4000/api
