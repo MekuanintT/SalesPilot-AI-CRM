@@ -172,6 +172,7 @@ model User {
   twoFactorSecret  String?
   googleId         String?   @unique
   githubId         String?   @unique
+  isPlatformAdmin  Boolean   @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -688,3 +689,4 @@ model AiMessage {
   @@index([conversationId])
   @@map("ai_prompts")
 }
+

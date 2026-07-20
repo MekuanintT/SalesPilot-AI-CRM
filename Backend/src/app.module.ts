@@ -19,6 +19,8 @@ import { MeetingsModule } from './meetings/meetings.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AiModule } from './ai/ai.module';
 import { EmailsModule } from './emails/emails.module';
+import { ReportsModule } from './reports/reports.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -42,8 +44,9 @@ import { EmailsModule } from './emails/emails.module';
     NotificationsModule,
     AiModule,
     EmailsModule,
-    // Next steps will add here, in order:
-    // BillingModule, AdminModule
+    ReportsModule,
+    AdminModule,
+    // Next step: BillingModule (Stripe)
   ],
   controllers: [AppController],
   providers: [AppService],
