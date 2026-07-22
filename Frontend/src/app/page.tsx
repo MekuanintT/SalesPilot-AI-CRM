@@ -69,19 +69,26 @@ export default function LandingPage() {
           </div>
         </div>
       </header>
-
-      <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">The CRM built for how modern sales teams actually work</h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-gray-500">Manage customers, run your pipeline, and close deals faster, with AI built in from the start, not bolted on.</p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <Link href="/register" className="flex items-center gap-2 rounded-md bg-black px-6 py-3 text-sm font-medium text-white hover:bg-gray-800">
-            Get started free
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a href="#features" className="rounded-md border px-6 py-3 text-sm font-medium hover:bg-gray-50">See features</a>
-        </div>
-        <p className="mt-4 text-xs text-gray-400">No credit card required</p>
-      </section>
+<section className="relative isolate overflow-hidden">
+  <img
+    src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80"
+    alt=""
+    className="absolute inset-0 h-full w-full object-cover -z-10"
+  />
+  <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/40 via-white/50 to-white" />
+  <div className="mx-auto max-w-4xl px-6 py-24 text-center">
+    <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">The CRM built for how modern sales teams actually work</h1>
+    <p className="mx-auto mt-5 max-w-2xl text-lg text-gray-500">Manage customers, run your pipeline, and close deals faster, with AI built in from the start, not bolted on.</p>
+    <div className="mt-8 flex items-center justify-center gap-4">
+      <Link href="/register" className="flex items-center gap-2 rounded-md bg-black px-6 py-3 text-sm font-medium text-white hover:bg-gray-800">
+        Get started free
+        <ArrowRight className="h-4 w-4" />
+      </Link>
+      <a href="#features" className="rounded-md border px-6 py-3 text-sm font-medium hover:bg-gray-50 bg-white/70 backdrop-blur-sm">See features</a>
+    </div>
+    <p className="mt-4 text-xs text-gray-400">No credit card required</p>
+  </div>
+</section>
 
       <section id="features" className="border-t bg-gray-50">
         <div className="mx-auto max-w-6xl px-6 py-20">
