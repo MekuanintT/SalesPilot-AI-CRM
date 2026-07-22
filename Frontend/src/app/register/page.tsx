@@ -46,7 +46,7 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <main className="flex min-h-screen items-center justify-center p-8">
+      <main className="flex min-h-screen items-center justify-center p-4 sm:p-8">
         <div className="max-w-sm space-y-4 text-center">
           <h1 className="text-2xl font-bold">Check your email</h1>
           <p className="text-muted-foreground">
@@ -61,7 +61,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-8">
+    <main className="flex min-h-screen items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-sm space-y-6">
         <h1 className="text-2xl font-bold">Create your account</h1>
 
@@ -70,7 +70,7 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium">First name</label>
               <input {...field('firstName')} className="w-full rounded-md border px-3 py-2" />

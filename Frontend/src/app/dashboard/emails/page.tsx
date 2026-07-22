@@ -73,19 +73,19 @@ export default function EmailsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Emails</h1>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Emails</h1>
         <div className="flex gap-2">
           <button
             onClick={() => setTemplateModalOpen(true)}
-            className="flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium"
+            className="flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted sm:flex-none sm:py-2"
           >
             <FileText className="h-4 w-4" />
             New Template
           </button>
           <button
             onClick={() => setSendModalOpen(true)}
-            className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+            className="flex flex-1 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground sm:flex-none sm:py-2"
           >
             <Send className="h-4 w-4" />
             Send Email
@@ -93,16 +93,16 @@ export default function EmailsPage() {
         </div>
       </div>
 
-      <div className="mb-4 flex gap-4 border-b">
+      <div className="mb-4 flex gap-4 border-b border-border">
         <button
           onClick={() => setTab('sent')}
-          className={`pb-2 text-sm font-medium ${tab === 'sent' ? 'border-b-2 border-black' : 'text-gray-400'}`}
+          className={`pb-2 text-sm font-medium ${tab === 'sent' ? 'border-b-2 border-primary text-foreground' : 'text-muted-foreground'}`}
         >
           Sent
         </button>
         <button
           onClick={() => setTab('templates')}
-          className={`pb-2 text-sm font-medium ${tab === 'templates' ? 'border-b-2 border-black' : 'text-gray-400'}`}
+          className={`pb-2 text-sm font-medium ${tab === 'templates' ? 'border-b-2 border-primary text-foreground' : 'text-muted-foreground'}`}
         >
           Templates
         </button>
@@ -110,27 +110,27 @@ export default function EmailsPage() {
 
       {tab === 'sent' && (
         <div className="space-y-2">
-          {isLoading && <p className="text-gray-400">Loading emails...</p>}
-          {!isLoading && sorted.length === 0 && <p className="text-gray-400">No emails sent yet.</p>}
+          {isLoading && <p className="text-muted-foreground">Loading emails...</p>}
+          {!isLoading && sorted.length === 0 && <p className="text-muted-foreground">No emails sent yet.</p>}
           {sorted.map((email) => (
-            <div key={email.id} className="rounded-md border bg-white p-4">
-              <div className="flex items-center justify-between">
-                <p className="font-medium">{email.subject}</p>
+            <div key={email.id} className="rounded-md border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-medium text-foreground">{email.subject}</p>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                  className={`flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                     email.status === 'SENT'
-                      ? 'bg-green-100 text-green-700'
+                      ? 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400'
                       : email.status === 'FAILED'
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-gray-100 text-gray-600'
+                      ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400'
+                      : 'bg-muted text-muted-foreground'
                   }`}
                 >
                   {email.status}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-gray-500">To: {email.toEmail}</p>
-              {email.customer && <p className="text-xs text-gray-400">{email.customer.name}</p>}
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-1 text-sm text-muted-foreground">To: {email.toEmail}</p>
+              {email.customer && <p className="text-xs text-muted-foreground">{email.customer.name}</p>}
+              <p className="mt-2 text-xs text-muted-foreground">
                 {new Date(email.sentAt).toLocaleString(undefined, {
                   month: 'short',
                   day: 'numeric',
@@ -145,18 +145,18 @@ export default function EmailsPage() {
 
       {tab === 'templates' && (
         <div className="space-y-2">
-          {templates && templates.length === 0 && <p className="text-gray-400">No templates yet.</p>}
+          {templates && templates.length === 0 && <p className="text-muted-foreground">No templates yet.</p>}
           {templates?.map((t) => (
-            <div key={t.id} className="flex items-start justify-between rounded-md border bg-white p-4">
-              <div>
-                <p className="font-medium">{t.name}</p>
-                <p className="text-sm text-gray-500">{t.subject}</p>
+            <div key={t.id} className="flex items-start justify-between gap-2 rounded-md border border-border bg-card p-4">
+              <div className="min-w-0">
+                <p className="font-medium text-foreground">{t.name}</p>
+                <p className="truncate text-sm text-muted-foreground">{t.subject}</p>
               </div>
               <button
                 onClick={() => {
                   if (confirm('Delete this template?')) deleteTemplateMutation.mutate(t.id);
                 }}
-                className="text-gray-300 hover:text-red-600"
+                className="flex-shrink-0 text-muted-foreground/60 hover:text-red-600 dark:hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

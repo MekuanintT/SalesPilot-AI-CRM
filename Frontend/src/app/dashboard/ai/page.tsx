@@ -37,21 +37,35 @@ export default function AiToolsPage() {
   });
 
   return (
-    <div>
-      <h1 className="mb-6 flex items-center gap-2 text-2xl font-bold">
-        <Sparkles className="h-6 w-6" />
+    <div className="px-3 py-4 sm:px-0 sm:py-0">
+      <h1 className="mb-3 flex items-center gap-2 text-lg font-bold sm:mb-6 sm:text-2xl">
+        <Sparkles className="h-5 w-5 flex-shrink-0 sm:h-6 sm:w-6" />
         AI Tools
       </h1>
 
-      <div className="mb-6 flex gap-1 border-b">
+      {/* Mobile: native select for tab switching */}
+      <select
+        value={activeTab}
+        onChange={(e) => setActiveTab(e.target.value as TabKey)}
+        className="mb-4 w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground sm:hidden"
+      >
+        {tabs.map((tab) => (
+          <option key={tab.key} value={tab.key}>
+            {tab.label}
+          </option>
+        ))}
+      </select>
+
+      {/* Tablet/Desktop: underline tabs */}
+      <div className="mb-6 hidden gap-1 overflow-x-auto border-b border-border sm:flex">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`border-b-2 px-4 py-2 text-sm font-medium ${
+            className={`flex-shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium ${
               activeTab === tab.key
-                ? 'border-black text-black'
-                : 'border-transparent text-gray-400 hover:text-gray-600'
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
             }`}
           >
             {tab.label}
@@ -78,20 +92,24 @@ function EmailWriterTab({ orgId, customers }: { orgId: string; customers?: { id:
   });
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="w-full max-w-full space-y-4 sm:max-w-2xl">
       <div>
         <label className="mb-1 block text-sm font-medium">What should the email be about?</label>
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          rows={3}
+          rows={4}
           placeholder="Write a follow-up email after a demo call, they seemed interested in the analytics feature"
-          className="w-full rounded-md border px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
         />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Customer (optional, adds context)</label>
-        <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="w-full rounded-md border px-3 py-2 text-sm">
+        <select
+          value={customerId}
+          onChange={(e) => setCustomerId(e.target.value)}
+          className="w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:py-2"
+        >
           <option value="">— None —</option>
           {customers?.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -101,13 +119,13 @@ function EmailWriterTab({ orgId, customers }: { orgId: string; customers?: { id:
       <button
         onClick={() => prompt.trim() && mutation.mutate()}
         disabled={mutation.isPending || !prompt.trim()}
-        className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:w-auto sm:justify-start sm:py-2"
       >
         <Send className="h-4 w-4" />
         {mutation.isPending ? 'Writing...' : 'Generate Email'}
       </button>
       {mutation.data && <ResultBox content={mutation.data.email} />}
-      {mutation.isError && <p className="text-sm text-red-600">Something went wrong. Try again.</p>}
+      {mutation.isError && <p className="text-sm text-red-600 dark:text-red-400">Something went wrong. Try again.</p>}
     </div>
   );
 }
@@ -122,10 +140,14 @@ function ProposalTab({ orgId, deals }: { orgId: string; deals?: { id: string; ti
   });
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="w-full max-w-full space-y-4 sm:max-w-2xl">
       <div>
         <label className="mb-1 block text-sm font-medium">Deal (optional, pulls value/stage as context)</label>
-        <select value={dealId} onChange={(e) => setDealId(e.target.value)} className="w-full rounded-md border px-3 py-2 text-sm">
+        <select
+          value={dealId}
+          onChange={(e) => setDealId(e.target.value)}
+          className="w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:py-2"
+        >
           <option value="">— None —</option>
           {deals?.map((d) => (
             <option key={d.id} value={d.id}>{d.title}</option>
@@ -137,21 +159,21 @@ function ProposalTab({ orgId, deals }: { orgId: string; deals?: { id: string; ti
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          rows={3}
+          rows={4}
           placeholder="Focus on the onboarding timeline, they need to launch by Q3."
-          className="w-full rounded-md border px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
         />
       </div>
       <button
         onClick={() => mutation.mutate()}
         disabled={mutation.isPending}
-        className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:w-auto sm:justify-start sm:py-2"
       >
         <Send className="h-4 w-4" />
         {mutation.isPending ? 'Generating...' : 'Generate Proposal'}
       </button>
       {mutation.data && <ResultBox content={mutation.data.proposal} />}
-      {mutation.isError && <p className="text-sm text-red-600">Something went wrong. Try again.</p>}
+      {mutation.isError && <p className="text-sm text-red-600 dark:text-red-400">Something went wrong. Try again.</p>}
     </div>
   );
 }
@@ -166,10 +188,14 @@ function SalesCoachTab({ orgId, deals }: { orgId: string; deals?: { id: string; 
   });
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="w-full max-w-full space-y-4 sm:max-w-2xl">
       <div>
         <label className="mb-1 block text-sm font-medium">Deal (optional, pulls notes/activity as context)</label>
-        <select value={dealId} onChange={(e) => setDealId(e.target.value)} className="w-full rounded-md border px-3 py-2 text-sm">
+        <select
+          value={dealId}
+          onChange={(e) => setDealId(e.target.value)}
+          className="w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:py-2"
+        >
           <option value="">— None —</option>
           {deals?.map((d) => (
             <option key={d.id} value={d.id}>{d.title}</option>
@@ -181,21 +207,21 @@ function SalesCoachTab({ orgId, deals }: { orgId: string; deals?: { id: string; 
         <textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          rows={3}
+          rows={4}
           placeholder="How can I close this deal before end of quarter?"
-          className="w-full rounded-md border px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
         />
       </div>
       <button
         onClick={() => question.trim() && mutation.mutate()}
         disabled={mutation.isPending || !question.trim()}
-        className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:w-auto sm:justify-start sm:py-2"
       >
         <Send className="h-4 w-4" />
         {mutation.isPending ? 'Thinking...' : 'Get Advice'}
       </button>
       {mutation.data && <ResultBox content={mutation.data.advice} />}
-      {mutation.isError && <p className="text-sm text-red-600">Something went wrong. Try again.</p>}
+      {mutation.isError && <p className="text-sm text-red-600 dark:text-red-400">Something went wrong. Try again.</p>}
     </div>
   );
 }
@@ -209,27 +235,27 @@ function MeetingSummaryTab({ orgId }: { orgId: string }) {
   });
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="w-full max-w-full space-y-4 sm:max-w-2xl">
       <div>
         <label className="mb-1 block text-sm font-medium">Paste the call transcript</label>
         <textarea
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
-          rows={8}
+          rows={6}
           placeholder="Rep: Thanks for joining... Customer: Sure, so our main concern is..."
-          className="w-full rounded-md border px-3 py-2 text-sm"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
         />
       </div>
       <button
         onClick={() => transcript.trim() && mutation.mutate()}
         disabled={mutation.isPending || !transcript.trim()}
-        className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:w-auto sm:justify-start sm:py-2"
       >
         <Send className="h-4 w-4" />
         {mutation.isPending ? 'Summarizing...' : 'Summarize'}
       </button>
       {mutation.data && <ResultBox content={mutation.data.summary} />}
-      {mutation.isError && <p className="text-sm text-red-600">Something went wrong. Try again.</p>}
+      {mutation.isError && <p className="text-sm text-red-600 dark:text-red-400">Something went wrong. Try again.</p>}
     </div>
   );
 }
@@ -249,19 +275,25 @@ function ChatTab({ orgId }: { orgId: string }) {
     },
   });
 
+  const send = () => {
+    if (input.trim()) mutation.mutate(input);
+  };
+
   return (
-    <div className="max-w-2xl space-y-4">
-      <div className="min-h-[200px] space-y-3 rounded-md border bg-gray-50 p-4">
+    <div className="w-full max-w-full space-y-3 sm:max-w-2xl sm:space-y-4">
+      <div className="min-h-[240px] space-y-3 rounded-md border border-border bg-muted p-3 sm:min-h-[200px] sm:p-4">
         {messages.length === 0 && (
-          <p className="text-sm text-gray-400">
-            Ask about your CRM data, e.g. "How many customers do we have?"
+          <p className="text-sm text-muted-foreground">
+            Ask about your CRM data, e.g. &quot;How many customers do we have?&quot;
           </p>
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'text-right' : ''}>
             <span
-              className={`inline-block max-w-[85%] rounded-md px-3 py-2 text-left text-sm ${
-                m.role === 'user' ? 'bg-black text-white' : 'bg-white border'
+              className={`inline-block max-w-[90%] rounded-md px-3 py-2 text-left text-sm sm:max-w-[85%] ${
+                m.role === 'user'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-card'
               }`}
             >
               {m.content}
@@ -269,20 +301,20 @@ function ChatTab({ orgId }: { orgId: string }) {
           </div>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && input.trim()) mutation.mutate(input);
+            if (e.key === 'Enter') send();
           }}
           placeholder="Type a question..."
-          className="flex-1 rounded-md border px-3 py-2 text-sm"
+          className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground sm:py-2"
         />
         <button
-          onClick={() => input.trim() && mutation.mutate(input)}
+          onClick={send}
           disabled={mutation.isPending || !input.trim()}
-          className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="flex-shrink-0 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:py-2"
         >
           Send
         </button>

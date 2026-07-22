@@ -77,8 +77,8 @@ export function SendEmailForm({
   return (
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <div>
-        <label className="mb-1 block text-sm font-medium">Template (optional)</label>
-        <select {...register('templateId')} className="w-full rounded-md border px-3 py-2">
+        <label className="mb-1 block text-sm font-medium text-foreground">Template (optional)</label>
+        <select {...register('templateId')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground">
           <option value="">— Blank —</option>
           {templates.map((t) => (
             <option key={t.id} value={t.id}>{t.name}</option>
@@ -86,8 +86,8 @@ export function SendEmailForm({
         </select>
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Customer (fills {'{{customerName}}'})</label>
-        <select {...register('customerId')} className="w-full rounded-md border px-3 py-2">
+        <label className="mb-1 block text-sm font-medium text-foreground">Customer (fills {'{{customerName}}'})</label>
+        <select {...register('customerId')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground">
           <option value="">— None —</option>
           {customers?.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -95,29 +95,29 @@ export function SendEmailForm({
         </select>
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">To (email address)</label>
-        <input {...register('toEmail')} className="w-full rounded-md border px-3 py-2" placeholder="jane@acme.com" />
-        {errors.toEmail && <p className="mt-1 text-sm text-red-600">{errors.toEmail.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">To (email address)</label>
+        <input {...register('toEmail')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="jane@acme.com" />
+        {errors.toEmail && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.toEmail.message}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Cc (optional)</label>
-        <input {...register('ccEmail')} className="w-full rounded-md border px-3 py-2" placeholder="bob@acme.com" />
-        {errors.ccEmail && <p className="mt-1 text-sm text-red-600">{errors.ccEmail.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Cc (optional)</label>
+        <input {...register('ccEmail')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="bob@acme.com" />
+        {errors.ccEmail && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.ccEmail.message}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Subject</label>
-        <input {...register('subject')} className="w-full rounded-md border px-3 py-2" />
-        {errors.subject && <p className="mt-1 text-sm text-red-600">{errors.subject.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Subject</label>
+        <input {...register('subject')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground" />
+        {errors.subject && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.subject.message}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Body</label>
-        <textarea {...register('body')} rows={8} className="w-full rounded-md border px-3 py-2" />
-        {errors.body && <p className="mt-1 text-sm text-red-600">{errors.body.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Body</label>
+        <textarea {...register('body')} rows={8} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground" />
+        {errors.body && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.body.message}</p>}
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Sending...' : 'Send Email'}
       </button>

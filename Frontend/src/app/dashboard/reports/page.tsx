@@ -46,16 +46,16 @@ export default function ReportsPage() {
   const totalRevenue = revenue?.reduce((sum, r) => sum + r.revenue, 0) ?? 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Reports</h1>
-        <div className="flex gap-2">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Reports</h1>
+        <div className="flex flex-wrap gap-2">
           {(['deals', 'leads', 'customers'] as const).map((type) => (
             <button
               key={type}
               onClick={() => handleExport(type)}
               disabled={exporting === type}
-              className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50 sm:text-sm"
             >
               <Download className="h-3.5 w-3.5" />
               {exporting === type ? 'Exporting...' : `Export ${type}`}
@@ -65,87 +65,129 @@ export default function ReportsPage() {
       </div>
 
       {/* Revenue chart */}
-      <div className="rounded-md border bg-white p-5">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-gray-700">Monthly Revenue (Won Deals)</h2>
-          <span className="text-lg font-bold">${totalRevenue.toLocaleString()}</span>
+      <div className="rounded-md border border-border bg-card p-4 sm:p-5">
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2 className="text-sm font-semibold text-foreground">Monthly Revenue (Won Deals)</h2>
+          <span className="text-lg font-bold text-foreground">${totalRevenue.toLocaleString()}</span>
         </div>
-        {revenueLoading && <p className="text-sm text-gray-400">Loading...</p>}
+        {revenueLoading && <p className="text-sm text-muted-foreground">Loading...</p>}
         {revenue && revenue.length === 0 && (
-          <p className="text-sm text-gray-400">No won deals yet in this period.</p>
+          <p className="text-sm text-muted-foreground">No won deals yet in this period.</p>
         )}
         {revenue && revenue.length > 0 && (
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={revenue}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" fontSize={12} />
-              <YAxis fontSize={12} />
-              <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
-              <Bar dataKey="revenue" fill="#000000" radius={[4, 4, 0, 0]} />
+          <ResponsiveContainer width="100%" height={220} className="sm:!h-[260px]">
+            <BarChart data={revenue} margin={{ left: -20, right: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis dataKey="month" fontSize={11} stroke="hsl(var(--muted-foreground))" />
+              <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
+              <Tooltip
+                formatter={(value: number) => `$${value.toLocaleString()}`}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--card))',
+                  borderColor: 'hsl(var(--border))',
+                  color: 'hsl(var(--foreground))',
+                }}
+              />
+              <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}
       </div>
 
       {/* Conversion funnel */}
-      <div className="rounded-md border bg-white p-5">
-        <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-gray-700">Lead Conversion Funnel</h2>
+      <div className="rounded-md border border-border bg-card p-4 sm:p-5">
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h2 className="text-sm font-semibold text-foreground">Lead Conversion Funnel</h2>
           {conversion && (
-            <span className="text-lg font-bold">{conversion.overallConversionRate}% converted</span>
+            <span className="text-lg font-bold text-foreground">{conversion.overallConversionRate}% converted</span>
           )}
         </div>
-        {conversionLoading && <p className="text-sm text-gray-400">Loading...</p>}
+        {conversionLoading && <p className="text-sm text-muted-foreground">Loading...</p>}
         {conversion && (
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={conversion.funnel} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis type="number" fontSize={12} />
-              <YAxis dataKey="stage" type="category" fontSize={12} width={100} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#000000" radius={[0, 4, 4, 0]} />
+          <ResponsiveContainer width="100%" height={220} className="sm:!h-[260px]">
+            <BarChart data={conversion.funnel} layout="vertical" margin={{ left: -10, right: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis type="number" fontSize={11} stroke="hsl(var(--muted-foreground))" />
+              <YAxis dataKey="stage" type="category" fontSize={11} width={90} stroke="hsl(var(--muted-foreground))" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--card))',
+                  borderColor: 'hsl(var(--border))',
+                  color: 'hsl(var(--foreground))',
+                }}
+              />
+              <Bar dataKey="count" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}
         {conversion && (
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-muted-foreground">
             {conversion.totalLeads} total leads · {conversion.lostCount} lost
           </p>
         )}
       </div>
 
       {/* Team ranking */}
-      <div className="rounded-md border bg-white p-5">
-        <h2 className="mb-4 text-sm font-semibold text-gray-700">Team Ranking</h2>
-        {rankingLoading && <p className="text-sm text-gray-400">Loading...</p>}
+      <div className="rounded-md border border-border bg-card p-4 sm:p-5">
+        <h2 className="mb-4 text-sm font-semibold text-foreground">Team Ranking</h2>
+        {rankingLoading && <p className="text-sm text-muted-foreground">Loading...</p>}
         {ranking && ranking.length === 0 && (
-          <p className="text-sm text-gray-400">No performance data yet.</p>
+          <p className="text-sm text-muted-foreground">No performance data yet.</p>
         )}
         {ranking && ranking.length > 0 && (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-gray-500">
-                <th className="py-2 pr-4 font-medium">#</th>
-                <th className="py-2 pr-4 font-medium">Name</th>
-                <th className="py-2 pr-4 font-medium">Role</th>
-                <th className="py-2 pr-4 font-medium">Revenue Won</th>
-                <th className="py-2 pr-4 font-medium">Deals Won</th>
-                <th className="py-2 font-medium">Tasks Done</th>
-              </tr>
-            </thead>
-            <tbody>
+          <>
+            {/* Mobile: stacked cards */}
+            <div className="space-y-3 sm:hidden">
               {ranking.map((r) => (
-                <tr key={r.userId} className="border-b last:border-0">
-                  <td className="py-2 pr-4 font-medium">{r.rank}</td>
-                  <td className="py-2 pr-4">{r.name}</td>
-                  <td className="py-2 pr-4 text-gray-500">{r.role}</td>
-                  <td className="py-2 pr-4">${r.revenueWon.toLocaleString()}</td>
-                  <td className="py-2 pr-4">{r.dealsWon}</td>
-                  <td className="py-2">{r.tasksCompleted}</td>
-                </tr>
+                <div key={r.userId} className="rounded-md border border-border bg-card p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-foreground">#{r.rank} {r.name}</span>
+                    <span className="text-xs text-muted-foreground">{r.role}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                    <div>
+                      <div className="text-muted-foreground">Revenue</div>
+                      <div className="font-medium text-foreground">${r.revenueWon.toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Deals</div>
+                      <div className="font-medium text-foreground">{r.dealsWon}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Tasks</div>
+                      <div className="font-medium text-foreground">{r.tasksCompleted}</div>
+                    </div>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+
+            {/* Desktop: real table */}
+            <table className="hidden w-full text-sm sm:table">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="py-2 pr-4 font-medium">#</th>
+                  <th className="py-2 pr-4 font-medium">Name</th>
+                  <th className="py-2 pr-4 font-medium">Role</th>
+                  <th className="py-2 pr-4 font-medium">Revenue Won</th>
+                  <th className="py-2 pr-4 font-medium">Deals Won</th>
+                  <th className="py-2 font-medium">Tasks Done</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranking.map((r) => (
+                  <tr key={r.userId} className="border-b border-border text-foreground last:border-0">
+                    <td className="py-2 pr-4 font-medium">{r.rank}</td>
+                    <td className="py-2 pr-4">{r.name}</td>
+                    <td className="py-2 pr-4 text-muted-foreground">{r.role}</td>
+                    <td className="py-2 pr-4">${r.revenueWon.toLocaleString()}</td>
+                    <td className="py-2 pr-4">{r.dealsWon}</td>
+                    <td className="py-2">{r.tasksCompleted}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </div>
     </div>

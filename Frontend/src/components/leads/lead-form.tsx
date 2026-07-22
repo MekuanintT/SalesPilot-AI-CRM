@@ -61,7 +61,10 @@ export function LeadForm({
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <div>
         <label className="mb-1 block text-sm font-medium">Contact</label>
-        <select {...register('contactId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('contactId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="">— None —</option>
           {contacts?.map((c) => (
             <option key={c.id} value={c.id}>
@@ -72,7 +75,10 @@ export function LeadForm({
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Company</label>
-        <select {...register('companyId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('companyId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="">— None —</option>
           {companies?.map((c) => (
             <option key={c.id} value={c.id}>
@@ -83,15 +89,26 @@ export function LeadForm({
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Deal value ($)</label>
-        <input type="number" {...register('dealValue')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          type="number"
+          {...register('dealValue')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Source</label>
-        <input {...register('source')} placeholder="Website" className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('source')}
+          placeholder="Website"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Priority</label>
-        <select {...register('priority')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('priority')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           {LEAD_PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {p}
@@ -102,7 +119,7 @@ export function LeadForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Creating...' : 'Create Lead'}
       </button>

@@ -53,19 +53,19 @@ export default function PipelinesPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Pipelines</h1>
+      <h1 className="mb-4 text-xl font-bold sm:mb-6 sm:text-2xl">Pipelines</h1>
 
-      <div className="mb-6 flex gap-2">
+      <div className="mb-6 flex flex-col gap-2 sm:flex-row">
         <input
           value={newPipelineName}
           onChange={(e) => setNewPipelineName(e.target.value)}
           placeholder="New pipeline name..."
-          className="flex-1 rounded-md border px-3 py-2 text-sm"
+          className="flex-1 rounded-md border px-3 py-2.5 text-sm sm:py-2"
         />
         <button
           onClick={() => newPipelineName.trim() && createPipelineMutation.mutate(newPipelineName)}
           disabled={createPipelineMutation.isPending}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           Create Pipeline
@@ -76,12 +76,12 @@ export default function PipelinesPage() {
 
       <div className="space-y-4">
         {pipelines?.map((pipeline) => (
-          <div key={pipeline.id} className="rounded-md border bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold">
-                {pipeline.name}
+          <div key={pipeline.id} className="rounded-md border bg-white p-3 sm:p-4">
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <h2 className="min-w-0 font-semibold">
+                <span className="break-words">{pipeline.name}</span>
                 {pipeline.isDefault && (
-                  <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                  <span className="ml-2 inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">
                     default
                   </span>
                 )}
@@ -91,7 +91,7 @@ export default function PipelinesPage() {
                   if (confirm(`Delete pipeline "${pipeline.name}"?`))
                     deletePipelineMutation.mutate(pipeline.id);
                 }}
-                className="text-gray-400 hover:text-red-600"
+                className="flex-shrink-0 text-gray-400 hover:text-red-600"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -123,14 +123,14 @@ export default function PipelinesPage() {
               )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 value={stageInputs[pipeline.id] ?? ''}
                 onChange={(e) =>
                   setStageInputs((prev) => ({ ...prev, [pipeline.id]: e.target.value }))
                 }
                 placeholder="New stage name..."
-                className="flex-1 rounded-md border px-3 py-1.5 text-sm"
+                className="flex-1 rounded-md border px-3 py-2 text-sm sm:py-1.5"
               />
               <button
                 onClick={() => {
@@ -143,7 +143,7 @@ export default function PipelinesPage() {
                   });
                   setStageInputs((prev) => ({ ...prev, [pipeline.id]: '' }));
                 }}
-                className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-gray-50"
+                className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-gray-50 sm:py-1.5"
               >
                 Add Stage
               </button>

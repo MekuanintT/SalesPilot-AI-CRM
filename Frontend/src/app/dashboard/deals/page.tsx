@@ -16,6 +16,7 @@ export default function DealsPage() {
   const [pipelineId, setPipelineId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
+  const [mobileStageId, setMobileStageId] = useState<string | null>(null);
 
   const { data: pipelines } = useQuery({
     queryKey: ['pipelines', orgId],
@@ -31,6 +32,17 @@ export default function DealsPage() {
 
   const currentPipeline = pipelines?.find((p) => p.id === pipelineId);
   const stages = currentPipeline ? [...currentPipeline.stages].sort((a, b) => a.order - b.order) : [];
+
+  // Keep the mobile stage selection valid whenever the pipeline/stages change
+  useEffect(() => {
+    if (stages.length > 0 && (!mobileStageId || !stages.some((s) => s.id === mobileStageId))) {
+      setMobileStageId(stages[0].id);
+    }
+    if (stages.length === 0) {
+      setMobileStageId(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pipelineId, stages.length]);
 
   const { data: board, isLoading } = useQuery({
     queryKey: ['deals-board', orgId, pipelineId],
@@ -70,6 +82,10 @@ export default function DealsPage() {
     if (dealId) moveMutation.mutate({ dealId, stageId });
   };
 
+  const handleDelete = (id: string) => {
+    if (confirm('Delete this deal?')) deleteMutation.mutate(id);
+  };
+
   if (pipelines && pipelines.length === 0) {
     return (
       <div>
@@ -85,11 +101,15 @@ export default function DealsPage() {
     );
   }
 
+  const mobileDeals = mobileStageId
+    ? board?.find((entry) => entry.stage.id === mobileStageId)?.deals ?? []
+    : [];
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">Deals</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Deals</h1>
           {pipelines && pipelines.length > 1 && (
             <select
               value={pipelineId ?? ''}
@@ -107,7 +127,7 @@ export default function DealsPage() {
         <button
           onClick={() => setModalOpen(true)}
           disabled={stages.length === 0}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Deal
@@ -117,45 +137,77 @@ export default function DealsPage() {
       {isLoading && <p className="text-gray-400">Loading board...</p>}
 
       {board && stages.length > 0 && (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {stages.map((stage) => {
-            const deals = board.find((entry) => entry.stage.id === stage.id)?.deals ?? [];
-            return (
-              <div
-                key={stage.id}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverStage(stage.id);
-                }}
-                onDragLeave={() => setDragOverStage(null)}
-                onDrop={(e) => handleDrop(e, stage.id)}
-                className={`w-64 flex-shrink-0 rounded-md border bg-gray-50 p-3 ${
-                  dragOverStage === stage.id ? 'ring-2 ring-black' : ''
-                }`}
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-700">{stage.name}</h3>
-                  <span className="text-xs text-gray-400">{deals.length}</span>
+        <>
+          {/* Mobile: stage picker + single-column card list */}
+          <div className="sm:hidden">
+            <select
+              value={mobileStageId ?? ''}
+              onChange={(e) => setMobileStageId(e.target.value)}
+              className="mb-3 w-full rounded-md border bg-white px-3 py-2.5 text-sm font-medium"
+            >
+              {stages.map((stage) => {
+                const count = board.find((entry) => entry.stage.id === stage.id)?.deals.length ?? 0;
+                return (
+                  <option key={stage.id} value={stage.id}>
+                    {stage.name} ({count})
+                  </option>
+                );
+              })}
+            </select>
+
+            <div className="space-y-2">
+              {mobileDeals.map((deal) => (
+                <DealCard key={deal.id} deal={deal} onDragStart={handleDragStart} onDelete={handleDelete} />
+              ))}
+              {mobileDeals.length === 0 && (
+                <p className="rounded-md border bg-white py-6 text-center text-xs text-gray-400">
+                  No deals in this stage
+                </p>
+              )}
+            </div>
+
+            {/* Quick stage-move for touch, since drag-and-drop isn't practical on mobile */}
+            {mobileDeals.length > 0 && stages.length > 1 && (
+              <p className="mt-3 text-center text-xs text-gray-400">
+                Tap a deal, then use its menu to move it between stages.
+              </p>
+            )}
+          </div>
+
+          {/* Desktop: drag-and-drop board (unchanged) */}
+          <div className="hidden gap-4 overflow-x-auto pb-4 sm:flex">
+            {stages.map((stage) => {
+              const deals = board.find((entry) => entry.stage.id === stage.id)?.deals ?? [];
+              return (
+                <div
+                  key={stage.id}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverStage(stage.id);
+                  }}
+                  onDragLeave={() => setDragOverStage(null)}
+                  onDrop={(e) => handleDrop(e, stage.id)}
+                  className={`w-64 flex-shrink-0 rounded-md border bg-gray-50 p-3 ${
+                    dragOverStage === stage.id ? 'ring-2 ring-black' : ''
+                  }`}
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-gray-700">{stage.name}</h3>
+                    <span className="text-xs text-gray-400">{deals.length}</span>
+                  </div>
+                  <div className="space-y-2">
+                    {deals.map((deal) => (
+                      <DealCard key={deal.id} deal={deal} onDragStart={handleDragStart} onDelete={handleDelete} />
+                    ))}
+                    {deals.length === 0 && (
+                      <p className="py-4 text-center text-xs text-gray-300">No deals</p>
+                    )}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  {deals.map((deal) => (
-                    <DealCard
-                      key={deal.id}
-                      deal={deal}
-                      onDragStart={handleDragStart}
-                      onDelete={(id) => {
-                        if (confirm('Delete this deal?')) deleteMutation.mutate(id);
-                      }}
-                    />
-                  ))}
-                  {deals.length === 0 && (
-                    <p className="py-4 text-center text-xs text-gray-300">No deals</p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New Deal">

@@ -26,25 +26,25 @@ export function TemplateForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
-        <label className="mb-1 block text-sm font-medium">Template name</label>
-        <input {...register('name')} className="w-full rounded-md border px-3 py-2" placeholder="Follow-up after demo" />
-        {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Template name</label>
+        <input {...register('name')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="Follow-up after demo" />
+        {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name.message}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Subject</label>
-        <input {...register('subject')} className="w-full rounded-md border px-3 py-2" placeholder="Great chatting, {{customerName}}!" />
-        {errors.subject && <p className="mt-1 text-sm text-red-600">{errors.subject.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Subject</label>
+        <input {...register('subject')} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="Great chatting, {{customerName}}!" />
+        {errors.subject && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.subject.message}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium">Body</label>
-        <textarea {...register('body')} rows={8} className="w-full rounded-md border px-3 py-2" placeholder="Hi {{customerName}}, ..." />
-        {errors.body && <p className="mt-1 text-sm text-red-600">{errors.body.message}</p>}
+        <label className="mb-1 block text-sm font-medium text-foreground">Body</label>
+        <textarea {...register('body')} rows={8} className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground" placeholder="Hi {{customerName}}, ..." />
+        {errors.body && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.body.message}</p>}
       </div>
-      <p className="text-xs text-gray-400">Use {'{{customerName}}'} as a placeholder — it fills in automatically when sending.</p>
+      <p className="text-xs text-muted-foreground">Use {'{{customerName}}'} as a placeholder — it fills in automatically when sending.</p>
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Saving...' : 'Save Template'}
       </button>

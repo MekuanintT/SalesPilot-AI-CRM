@@ -65,95 +65,142 @@ export default function CustomersPage() {
     }
   };
 
+  const handleDelete = (customer: Customer) => {
+    if (confirm(`Delete "${customer.name}"?`)) deleteMutation.mutate(customer.id);
+  };
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Customers</h1>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Customers</h1>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Customer
         </button>
       </div>
 
-      <div className="mb-4 flex items-center gap-2 rounded-md border bg-white px-3 py-2">
-        <Search className="h-4 w-4 text-gray-400" />
+      <div className="mb-4 flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2.5 sm:py-2">
+        <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search customers..."
-          className="flex-1 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
         />
       </div>
 
-      <div className="overflow-hidden rounded-md border bg-white">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-gray-50 text-left text-gray-600">
-            <tr>
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">Phone</th>
-              <th className="px-4 py-3 font-medium">Tags</th>
-              <th className="px-4 py-3 font-medium">Company</th>
-              <th className="px-4 py-3 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
-              <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-gray-400">
-                  Loading...
-                </td>
-              </tr>
-            )}
-            {!isLoading && customers?.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-gray-400">
-                  No customers yet.
-                </td>
-              </tr>
-            )}
-            {customers?.map((customer) => (
-              <tr key={customer.id} className="border-b last:border-0 hover:bg-gray-50">
-                <td className="px-4 py-3 font-medium">
-                  <a href={`/dashboard/customers/${customer.id}`} className="hover:underline">
+      {isLoading && <p className="py-6 text-center text-sm text-muted-foreground">Loading...</p>}
+      {!isLoading && customers?.length === 0 && (
+        <p className="rounded-md border border-border bg-card py-6 text-center text-sm text-muted-foreground">
+          No customers yet.
+        </p>
+      )}
+
+      {!isLoading && customers && customers.length > 0 && (
+        <>
+          {/* Mobile: stacked cards */}
+          <div className="space-y-3 sm:hidden">
+            {customers.map((customer) => (
+              <div key={customer.id} className="rounded-md border border-border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <a href={`/dashboard/customers/${customer.id}`} className="font-medium hover:underline">
                     {customer.name}
                   </a>
-                </td>
-                <td className="px-4 py-3 text-gray-600">{customer.email || '—'}</td>
-                <td className="px-4 py-3 text-gray-600">{customer.phone || '—'}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap gap-1">
-                    {customer.tags?.map((tag) => (
-                      <span key={tag} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    <button onClick={() => openEdit(customer)} className="text-muted-foreground hover:text-foreground">
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => handleDelete(customer)} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                  {customer.email && (
+                    <div>
+                      <span className="text-muted-foreground/70">Email: </span>
+                      {customer.email}
+                    </div>
+                  )}
+                  {customer.phone && (
+                    <div>
+                      <span className="text-muted-foreground/70">Phone: </span>
+                      {customer.phone}
+                    </div>
+                  )}
+                  {customer.company?.name && (
+                    <div>
+                      <span className="text-muted-foreground/70">Company: </span>
+                      {customer.company.name}
+                    </div>
+                  )}
+                </div>
+                {customer.tags && customer.tags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {customer.tags.map((tag) => (
+                      <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">
                         {tag}
                       </span>
                     ))}
                   </div>
-                </td>
-                <td className="px-4 py-3 text-gray-600">{customer.company?.name || '—'}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => openEdit(customer)} className="text-gray-400 hover:text-gray-700">
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (confirm(`Delete "${customer.name}"?`)) deleteMutation.mutate(customer.id);
-                      }}
-                      className="text-gray-400 hover:text-red-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+                )}
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          {/* Desktop: real table */}
+          <div className="hidden overflow-hidden rounded-md border border-border bg-card sm:block">
+            <table className="w-full text-sm">
+              <thead className="border-b border-border bg-muted text-left text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">Email</th>
+                  <th className="px-4 py-3 font-medium">Phone</th>
+                  <th className="px-4 py-3 font-medium">Tags</th>
+                  <th className="px-4 py-3 font-medium">Company</th>
+                  <th className="px-4 py-3 font-medium"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {customers.map((customer) => (
+                  <tr key={customer.id} className="border-b border-border last:border-0 hover:bg-muted">
+                    <td className="px-4 py-3 font-medium">
+                      <a href={`/dashboard/customers/${customer.id}`} className="hover:underline">
+                        {customer.name}
+                      </a>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{customer.email || '—'}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{customer.phone || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        {customer.tags?.map((tag) => (
+                          <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{customer.company?.name || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        <button onClick={() => openEdit(customer)} className="text-muted-foreground hover:text-foreground">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => handleDelete(customer)} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <Modal
         open={modalOpen}

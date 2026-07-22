@@ -21,7 +21,7 @@ export default function OAuthCallbackPage() {
   }, [params, router, setTokens]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center">
+   <main className="flex min-h-screen items-center justify-center px-4 text-center">
       <p className="text-muted-foreground">Signing you in...</p>
     </main>
   );

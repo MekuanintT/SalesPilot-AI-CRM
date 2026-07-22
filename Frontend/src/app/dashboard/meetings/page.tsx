@@ -56,11 +56,11 @@ export default function MeetingsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Meetings</h1>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Meetings</h1>
         <button
           onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Meeting
@@ -79,19 +79,19 @@ export default function MeetingsPage() {
             <h2 className="mb-2 text-sm font-semibold text-gray-500">{dateLabel}</h2>
             <div className="space-y-2">
               {dayMeetings.map((m) => (
-                <div key={m.id} className="flex items-start justify-between rounded-md border bg-white p-4">
-                  <div className="space-y-1">
+                <div key={m.id} className="flex items-start justify-between gap-2 rounded-md border bg-white p-3 sm:p-4">
+                  <div className="min-w-0 space-y-1">
                     <p className="font-medium">{m.title}</p>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
                       <span className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" />
+                        <Clock className="h-3.5 w-3.5 flex-shrink-0" />
                         {new Date(m.startTime).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                         {' – '}
                         {new Date(m.endTime).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {m.location && (
                         <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" />
+                          <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
                           {m.location}
                         </span>
                       )}
@@ -105,7 +105,7 @@ export default function MeetingsPage() {
                     onClick={() => {
                       if (confirm('Cancel this meeting?')) deleteMutation.mutate(m.id);
                     }}
-                    className="text-gray-300 hover:text-red-600"
+                    className="flex-shrink-0 text-gray-300 hover:text-red-600"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

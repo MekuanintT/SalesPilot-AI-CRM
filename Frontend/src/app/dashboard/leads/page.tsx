@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useOrgStore } from '@/lib/store/org-store';
@@ -25,6 +25,7 @@ export default function LeadsPage() {
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [dragOverStage, setDragOverStage] = useState<LeadStage | null>(null);
+  const [mobileStage, setMobileStage] = useState<LeadStage>(LEAD_STAGES[0]);
 
   const { data: board, isLoading } = useQuery({
     queryKey: ['leads-board', orgId],
@@ -66,61 +67,107 @@ export default function LeadsPage() {
     }
   };
 
+  const handleDelete = (id: string) => {
+    if (confirm('Delete this lead?')) deleteMutation.mutate(id);
+  };
+
+  const mobileLeads = board?.[mobileStage] ?? [];
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Leads</h1>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Leads</h1>
         <button
           onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Lead
         </button>
       </div>
 
-      {isLoading && <p className="text-gray-400">Loading board...</p>}
+      {isLoading && <p className="text-muted-foreground">Loading board...</p>}
 
       {board && (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {LEAD_STAGES.map((stage) => {
-            const leads = board[stage] ?? [];
-            return (
-              <div
-                key={stage}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverStage(stage);
-                }}
-                onDragLeave={() => setDragOverStage(null)}
-                onDrop={(e) => handleDrop(e, stage)}
-                className={`w-64 flex-shrink-0 rounded-md border bg-gray-50 p-3 ${
-                  dragOverStage === stage ? 'ring-2 ring-black' : ''
-                }`}
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-gray-700">{stageLabels[stage]}</h3>
-                  <span className="text-xs text-gray-400">{leads.length}</span>
+        <>
+          {/* Mobile: stage picker + single-column card list */}
+          <div className="sm:hidden">
+            <select
+              value={mobileStage}
+              onChange={(e) => setMobileStage(e.target.value as LeadStage)}
+              className="mb-3 w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground"
+            >
+              {LEAD_STAGES.map((stage) => (
+                <option key={stage} value={stage}>
+                  {stageLabels[stage]} ({(board[stage] ?? []).length})
+                </option>
+              ))}
+            </select>
+
+            <div className="space-y-2">
+              {mobileLeads.map((lead) => (
+                <div key={lead.id} className="rounded-md border border-border bg-card p-3">
+                  <LeadCard lead={lead} onDragStart={handleDragStart} onDelete={handleDelete} />
+                  <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
+                    <span className="text-xs text-muted-foreground">Move to:</span>
+                    <select
+                      value={lead.stage}
+                      onChange={(e) =>
+                        stageMutation.mutate({ leadId: lead.id, stage: e.target.value as LeadStage })
+                      }
+                      className="flex-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+                    >
+                      {LEAD_STAGES.map((stage) => (
+                        <option key={stage} value={stage}>
+                          {stageLabels[stage]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  {leads.map((lead) => (
-                    <LeadCard
-                      key={lead.id}
-                      lead={lead}
-                      onDragStart={handleDragStart}
-                      onDelete={(id) => {
-                        if (confirm('Delete this lead?')) deleteMutation.mutate(id);
-                      }}
-                    />
-                  ))}
-                  {leads.length === 0 && (
-                    <p className="py-4 text-center text-xs text-gray-300">No leads</p>
-                  )}
+              ))}
+              {mobileLeads.length === 0 && (
+                <p className="rounded-md border border-border bg-card py-6 text-center text-xs text-muted-foreground">
+                  No leads in this stage
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop: board (wraps into multiple rows instead of horizontal scroll) */}
+          <div className="hidden grid-cols-2 gap-4 pb-4 sm:grid md:grid-cols-3">
+            {LEAD_STAGES.map((stage) => {
+              const leads = board[stage] ?? [];
+              return (
+                <div
+                  key={stage}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverStage(stage);
+                  }}
+                  onDragLeave={() => setDragOverStage(null)}
+                  onDrop={(e) => handleDrop(e, stage)}
+                  className={`rounded-md border border-border bg-muted p-3 ${
+                    dragOverStage === stage ? 'ring-2 ring-primary' : ''
+                  }`}
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-foreground">{stageLabels[stage]}</h3>
+                    <span className="text-xs text-muted-foreground">{leads.length}</span>
+                  </div>
+                  <div className="space-y-2">
+                    {leads.map((lead) => (
+                      <LeadCard key={lead.id} lead={lead} onDragStart={handleDragStart} onDelete={handleDelete} />
+                    ))}
+                    {leads.length === 0 && (
+                      <p className="py-4 text-center text-xs text-muted-foreground/60">No leads</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New Lead">

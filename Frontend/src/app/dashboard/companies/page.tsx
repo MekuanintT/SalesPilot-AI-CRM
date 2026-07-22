@@ -65,81 +65,111 @@ export default function CompaniesPage() {
     }
   };
 
+  const handleDelete = (company: Company) => {
+    if (confirm(`Delete "${company.name}"?`)) deleteMutation.mutate(company.id);
+  };
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Companies</h1>
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold sm:text-2xl">Companies</h1>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-sm font-medium text-white"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Company
         </button>
       </div>
 
-      <div className="mb-4 flex items-center gap-2 rounded-md border bg-white px-3 py-2">
-        <Search className="h-4 w-4 text-gray-400" />
+      <div className="mb-4 flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2.5 sm:py-2">
+        <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search companies..."
-          className="flex-1 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
 
-      <div className="overflow-hidden rounded-md border bg-white">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-gray-50 text-left text-gray-600">
-            <tr>
-              <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Domain</th>
-              <th className="px-4 py-3 font-medium">Industry</th>
-              <th className="px-4 py-3 font-medium">Size</th>
-              <th className="px-4 py-3 font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-400">
-                  Loading...
-                </td>
-              </tr>
-            )}
-            {!isLoading && companies?.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-400">
-                  No companies yet.
-                </td>
-              </tr>
-            )}
-            {companies?.map((company) => (
-              <tr key={company.id} className="border-b last:border-0 hover:bg-gray-50">
-                <td className="px-4 py-3 font-medium">{company.name}</td>
-                <td className="px-4 py-3 text-gray-600">{company.domain || '—'}</td>
-                <td className="px-4 py-3 text-gray-600">{company.industry || '—'}</td>
-                <td className="px-4 py-3 text-gray-600">{company.size || '—'}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-2">
-                    <button onClick={() => openEdit(company)} className="text-gray-400 hover:text-gray-700">
+      {isLoading && <p className="py-6 text-center text-sm text-muted-foreground">Loading...</p>}
+      {!isLoading && companies?.length === 0 && (
+        <p className="rounded-md border border-border bg-card py-6 text-center text-sm text-muted-foreground">
+          No companies yet.
+        </p>
+      )}
+
+      {!isLoading && companies && companies.length > 0 && (
+        <>
+          {/* Mobile: stacked cards */}
+          <div className="space-y-3 sm:hidden">
+            {companies.map((company) => (
+              <div key={company.id} className="rounded-md border border-border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium">{company.name}</p>
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    <button onClick={() => openEdit(company)} className="text-muted-foreground hover:text-foreground">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button
-                      onClick={() => {
-                        if (confirm(`Delete "${company.name}"?`)) deleteMutation.mutate(company.id);
-                      }}
-                      className="text-gray-400 hover:text-red-600"
-                    >
+                    <button onClick={() => handleDelete(company)} className="text-muted-foreground hover:text-red-600">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                </td>
-              </tr>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                  <div>
+                    <div className="text-muted-foreground/70">Domain</div>
+                    <div className="font-medium text-foreground">{company.domain || '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-muted-foreground/70">Industry</div>
+                    <div className="font-medium text-foreground">{company.industry || '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-muted-foreground/70">Size</div>
+                    <div className="font-medium text-foreground">{company.size || '—'}</div>
+                  </div>
+                </div>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          {/* Desktop: real table */}
+          <div className="hidden overflow-hidden rounded-md border border-border bg-card sm:block">
+            <table className="w-full text-sm">
+              <thead className="border-b border-border bg-muted text-left text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">Domain</th>
+                  <th className="px-4 py-3 font-medium">Industry</th>
+                  <th className="px-4 py-3 font-medium">Size</th>
+                  <th className="px-4 py-3 font-medium"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {companies.map((company) => (
+                  <tr key={company.id} className="border-b border-border last:border-0 hover:bg-muted/50">
+                    <td className="px-4 py-3 font-medium">{company.name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{company.domain || '—'}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{company.industry || '—'}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{company.size || '—'}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        <button onClick={() => openEdit(company)} className="text-muted-foreground hover:text-foreground">
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button onClick={() => handleDelete(company)} className="text-muted-foreground hover:text-red-600">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <Modal
         open={modalOpen}

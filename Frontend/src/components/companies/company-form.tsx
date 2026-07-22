@@ -43,29 +43,46 @@ export function CompanyForm({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
         <label className="mb-1 block text-sm font-medium">Name</label>
-        <input {...register('name')} className="w-full rounded-md border px-3 py-2" />
-        {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+        <input
+          {...register('name')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        />
+        {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Domain</label>
-        <input {...register('domain')} placeholder="acme.com" className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('domain')}
+          placeholder="acme.com"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Industry</label>
-        <input {...register('industry')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('industry')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Size</label>
-        <input {...register('size')} placeholder="51-200 employees" className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('size')}
+          placeholder="51-200 employees"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Address</label>
-        <input {...register('address')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('address')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        />
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Saving...' : 'Save'}
       </button>

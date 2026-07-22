@@ -1,21 +1,29 @@
-import type { Metadata } from 'next';
+import { ThemeProvider } from '@/lib/theme/theme-provider';
+import { QueryProvider } from '@/lib/query/query-provider';
 import './globals.css';
-import { Providers } from './providers';
 
-export const metadata: Metadata = {
-  title: 'SalesPilot AI CRM',
-  description: 'AI-powered CRM that helps businesses manage customers, automate sales, generate emails, and close deals faster.',
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
-        <Providers>{children}</Providers>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  const stored = localStorage.getItem('theme');
+                  const theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                  if (theme === 'dark') document.documentElement.classList.add('dark');
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body>
+        <QueryProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   );

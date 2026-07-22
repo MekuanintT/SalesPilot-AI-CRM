@@ -83,29 +83,49 @@ export function CustomerForm({
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <div>
         <label className="mb-1 block text-sm font-medium">Name</label>
-        <input {...register('name')} className="w-full rounded-md border px-3 py-2" />
-        {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+        <input
+          {...register('name')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
+        {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Email</label>
-        <input type="email" {...register('email')} className="w-full rounded-md border px-3 py-2" />
-        {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+        <input
+          type="email"
+          {...register('email')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
+        {errors.email && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Phone</label>
-        <input {...register('phone')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('phone')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Address</label>
-        <input {...register('address')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('address')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Tags (comma-separated)</label>
-        <input {...register('tags')} placeholder="vip, renewal-q3" className="w-full rounded-md border px-3 py-2" />
+        <input
+          {...register('tags')}
+          placeholder="vip, renewal-q3"
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Contact</label>
-        <select {...register('contactId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('contactId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="">— None —</option>
           {contacts?.map((c) => (
             <option key={c.id} value={c.id}>
@@ -116,7 +136,10 @@ export function CustomerForm({
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Company</label>
-        <select {...register('companyId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('companyId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="">— None —</option>
           {companies?.map((c) => (
             <option key={c.id} value={c.id}>
@@ -128,7 +151,7 @@ export function CustomerForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Saving...' : 'Save'}
       </button>
