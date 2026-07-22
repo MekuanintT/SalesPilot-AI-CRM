@@ -55,7 +55,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 export default function LandingPage() {
   return (
     <main className="min-h-screen bg-white text-gray-900">
-      <header className="border-b">
+   <header className="fixed top-0 left-0 right-0 z-50 border-b bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="text-lg font-bold">SalesPilot</span>
           <nav className="hidden items-center gap-8 text-sm text-gray-600 sm:flex">
@@ -70,6 +70,7 @@ export default function LandingPage() {
         </div>
       </header>
 <section className="relative isolate overflow-hidden">
+  <div className="mx-auto max-w-4xl px-6 pt-32 pb-24 text-center">
   <img
     src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80"
     alt=""
@@ -87,6 +88,7 @@ export default function LandingPage() {
       <a href="#features" className="rounded-md border px-6 py-3 text-sm font-medium hover:bg-gray-50 bg-white/70 backdrop-blur-sm">See features</a>
     </div>
     <p className="mt-4 text-xs text-gray-400">No credit card required</p>
+  </div>
   </div>
 </section>
 
