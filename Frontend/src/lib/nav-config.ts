@@ -1,0 +1,30 @@
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  UserCircle,
+  Target,
+  Kanban,
+  CheckSquare,
+  Calendar,
+  Mail,
+  BarChart3,
+  Settings,
+  Bot,
+} from 'lucide-react';
+
+export const navItems = [
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Companies', href: '/dashboard/companies', icon: Building2 },
+  { label: 'Contacts', href: '/dashboard/contacts', icon: Users },
+  { label: 'Customers', href: '/dashboard/customers', icon: UserCircle },
+  { label: 'Leads', href: '/dashboard/leads', icon: Target },
+  { label: 'Pipelines', href: '/dashboard/pipelines', icon: Kanban },
+  { label: 'Deals', href: '/dashboard/deals', icon: Kanban },
+  { label: 'Tasks', href: '/dashboard/tasks', icon: CheckSquare },
+  { label: 'Meetings', href: '/dashboard/meetings', icon: Calendar },
+  { label: 'Emails', href: '/dashboard/emails', icon: Mail },
+  { label: 'AI Tools', href: '/dashboard/ai', icon: Bot },
+  { label: 'Reports', href: '/dashboard/reports', icon: BarChart3 },
+  { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+];
