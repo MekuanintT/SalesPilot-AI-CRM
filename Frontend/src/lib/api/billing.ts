@@ -17,3 +17,13 @@ export function cancelSubscription(orgId: string) {
     method: 'POST',
   });
 }
+
+export function createSubscriptionIntent(orgId: string, priceId: string, plan: string) {
+  return apiFetch<{ clientSecret: string; subscriptionId: string }>(
+    `/organizations/${orgId}/billing/subscribe-intent`,
+    {
+      method: 'POST',
+      body: { priceId, plan },
+    },
+  );
+}

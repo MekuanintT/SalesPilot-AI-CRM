@@ -90,7 +90,7 @@ export default function DealsPage() {
     return (
       <div>
         <h1 className="mb-4 text-2xl font-bold">Deals</h1>
-        <p className="text-gray-500">
+        <p className="text-muted-foreground">
           You need a pipeline with stages first.{' '}
           <a href="/dashboard/pipelines" className="underline">
             Create one here
@@ -114,7 +114,7 @@ export default function DealsPage() {
             <select
               value={pipelineId ?? ''}
               onChange={(e) => setPipelineId(e.target.value)}
-              className="rounded-md border px-2 py-1 text-sm"
+              className="rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground"
             >
               {pipelines.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -127,14 +127,14 @@ export default function DealsPage() {
         <button
           onClick={() => setModalOpen(true)}
           disabled={stages.length === 0}
-          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 sm:justify-start sm:py-2"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Deal
         </button>
       </div>
 
-      {isLoading && <p className="text-gray-400">Loading board...</p>}
+      {isLoading && <p className="text-muted-foreground">Loading board...</p>}
 
       {board && stages.length > 0 && (
         <>
@@ -143,7 +143,7 @@ export default function DealsPage() {
             <select
               value={mobileStageId ?? ''}
               onChange={(e) => setMobileStageId(e.target.value)}
-              className="mb-3 w-full rounded-md border bg-white px-3 py-2.5 text-sm font-medium"
+              className="mb-3 w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground"
             >
               {stages.map((stage) => {
                 const count = board.find((entry) => entry.stage.id === stage.id)?.deals.length ?? 0;
@@ -160,7 +160,7 @@ export default function DealsPage() {
                 <DealCard key={deal.id} deal={deal} onDragStart={handleDragStart} onDelete={handleDelete} />
               ))}
               {mobileDeals.length === 0 && (
-                <p className="rounded-md border bg-white py-6 text-center text-xs text-gray-400">
+                <p className="rounded-md border border-border bg-card py-6 text-center text-xs text-muted-foreground">
                   No deals in this stage
                 </p>
               )}
@@ -168,14 +168,14 @@ export default function DealsPage() {
 
             {/* Quick stage-move for touch, since drag-and-drop isn't practical on mobile */}
             {mobileDeals.length > 0 && stages.length > 1 && (
-              <p className="mt-3 text-center text-xs text-gray-400">
+              <p className="mt-3 text-center text-xs text-muted-foreground">
                 Tap a deal, then use its menu to move it between stages.
               </p>
             )}
           </div>
 
-          {/* Desktop: drag-and-drop board (unchanged) */}
-          <div className="hidden gap-4 overflow-x-auto pb-4 sm:flex">
+          {/* Desktop: board (wraps into multiple rows instead of horizontal scroll) */}
+          <div className="hidden grid-cols-2 gap-4 pb-4 sm:grid md:grid-cols-3 lg:grid-cols-4">
             {stages.map((stage) => {
               const deals = board.find((entry) => entry.stage.id === stage.id)?.deals ?? [];
               return (
@@ -187,20 +187,20 @@ export default function DealsPage() {
                   }}
                   onDragLeave={() => setDragOverStage(null)}
                   onDrop={(e) => handleDrop(e, stage.id)}
-                  className={`w-64 flex-shrink-0 rounded-md border bg-gray-50 p-3 ${
-                    dragOverStage === stage.id ? 'ring-2 ring-black' : ''
+                  className={`rounded-md border border-border bg-muted p-3 ${
+                    dragOverStage === stage.id ? 'ring-2 ring-primary' : ''
                   }`}
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-gray-700">{stage.name}</h3>
-                    <span className="text-xs text-gray-400">{deals.length}</span>
+                    <h3 className="text-sm font-semibold text-foreground">{stage.name}</h3>
+                    <span className="text-xs text-muted-foreground">{deals.length}</span>
                   </div>
                   <div className="space-y-2">
                     {deals.map((deal) => (
                       <DealCard key={deal.id} deal={deal} onDragStart={handleDragStart} onDelete={handleDelete} />
                     ))}
                     {deals.length === 0 && (
-                      <p className="py-4 text-center text-xs text-gray-300">No deals</p>
+                      <p className="py-4 text-center text-xs text-muted-foreground/60">No deals</p>
                     )}
                   </div>
                 </div>

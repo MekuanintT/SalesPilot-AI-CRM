@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { UserPlus, Trash2, CreditCard } from 'lucide-react';
 import { useOrgStore } from '@/lib/store/org-store';
@@ -9,7 +10,8 @@ import {
   getOrganization, updateOrganization, listMembers, updateMemberRole, removeMember,
   listInvites, createInvite, revokeInvite,
 } from '@/lib/api/organizations';
-import { getSubscription, createCheckoutSession, cancelSubscription } from '@/lib/api/billing';
+import { getSubscription, createSubscriptionIntent, cancelSubscription } from '@/lib/api/billing';
+import { CheckoutForm } from '@/components/billing/checkout-form';
 import type { Member } from '@/lib/types/organization';
 
 const tabs = ['General', 'Members', 'Billing'] as const;
@@ -221,30 +223,81 @@ function MembersTab({ orgId }: { orgId: string }) {
 }
 
 // ---------------- Billing ----------------
+const PLANS = [
+  {
+    key: 'STARTER' as const,
+    name: 'Starter',
+    tagline: 'For small sales teams',
+    price: '$29',
+    badge: 'Most popular',
+    features: ['Unlimited pipelines', 'Up to 1,000 contacts', 'AI email writer', 'Task and meeting tracking'],
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_STARTER,
+  },
+  {
+    key: 'PRO' as const,
+    name: 'Pro',
+    tagline: 'For growing businesses',
+    price: '$79',
+    badge: null,
+    features: ['Unlimited contacts', 'All AI tools', 'Email campaigns', 'Team performance reports'],
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO,
+  },
+  {
+    key: 'ENTERPRISE' as const,
+    name: 'Enterprise',
+    tagline: 'For large organizations',
+    price: 'Custom',
+    badge: null,
+    features: ['Everything in Pro', 'Dedicated support', 'Custom integrations', 'Priority onboarding'],
+    priceId: process.env.NEXT_PUBLIC_STRIPE_PRICE_ENTERPRISE,
+  },
+];
+
 function BillingTab({ orgId }: { orgId: string }) {
-  const [priceId, setPriceId] = useState('');
-  const [plan, setPlan] = useState<'STARTER' | 'PRO' | 'ENTERPRISE'>('STARTER');
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
+  const [checkoutPlanName, setCheckoutPlanName] = useState<string | null>(null);
+  const [intentError, setIntentError] = useState<string | null>(null);
+  const [startingPlan, setStartingPlan] = useState<string | null>(null);
 
   const { data: subscription, isLoading } = useQuery({
     queryKey: ['subscription', orgId],
     queryFn: () => getSubscription(orgId),
   });
 
-  const checkoutMutation = useMutation({
-    mutationFn: () => createCheckoutSession(orgId, priceId, plan),
-    onSuccess: (data) => {
-      if (data.url) window.location.href = data.url;
-    },
-  });
-
   const cancelMutation = useMutation({
     mutationFn: () => cancelSubscription(orgId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['subscription', orgId] }),
   });
+
+  const startCheckout = async (priceId: string | undefined, planKey: string, planName: string) => {
+    if (!priceId) return;
+    setStartingPlan(planKey);
+    setIntentError(null);
+    try {
+      const { clientSecret } = await createSubscriptionIntent(orgId, priceId, planKey);
+      setCheckoutSecret(clientSecret);
+      setCheckoutPlanName(planName);
+    } catch (err) {
+      setIntentError(err instanceof Error ? err.message : 'Could not start checkout. Please try again.');
+    } finally {
+      setStartingPlan(null);
+    }
+  };
+
+  const closeCheckout = () => {
+    setCheckoutSecret(null);
+    setCheckoutPlanName(null);
+  };
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading...</p>;
 
+  const isActive = subscription?.status === 'ACTIVE';
+  const currentPlan = isActive ? subscription?.plan : null;
+
   return (
-    <div className="max-w-md space-y-6">
+    <div className="max-w-5xl space-y-6">
       <div className="rounded-md border border-border bg-card p-4">
         <div className="mb-2 flex items-center gap-2">
           <CreditCard className="h-4 w-4 flex-shrink-0 text-foreground" />
@@ -256,7 +309,7 @@ function BillingTab({ orgId }: { orgId: string }) {
             Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
           </p>
         )}
-        {subscription?.status === 'ACTIVE' && (
+        {isActive && (
           <button
             onClick={() => cancelMutation.mutate()}
             disabled={cancelMutation.isPending}
@@ -267,40 +320,80 @@ function BillingTab({ orgId }: { orgId: string }) {
         )}
       </div>
 
-      <div className="rounded-md border border-border bg-card p-4">
-        <p className="mb-3 text-sm font-semibold text-foreground">Upgrade plan</p>
-        <div className="space-y-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">Plan</label>
-            <select
-              value={plan}
-              onChange={(e) => setPlan(e.target.value as typeof plan)}
-              className="w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:py-2"
-            >
-              <option value="STARTER">Starter</option>
-              <option value="PRO">Pro</option>
-              <option value="ENTERPRISE">Enterprise</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-foreground">Stripe Price ID</label>
-            <input
-              value={priceId}
-              onChange={(e) => setPriceId(e.target.value)}
-              placeholder="price_1AbCdEfGhIjKlMnOpQrStUv"
-              className="w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground sm:py-2"
-            />
-            <p className="mt-1 text-xs text-muted-foreground">Create a Price for this plan in your Stripe test dashboard first.</p>
-          </div>
-          <button
-            onClick={() => priceId.trim() && checkoutMutation.mutate()}
-            disabled={checkoutMutation.isPending || !priceId.trim()}
-            className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:py-2"
-          >
-            {checkoutMutation.isPending ? 'Redirecting...' : 'Upgrade via Stripe Checkout'}
-          </button>
+      {intentError && (
+        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600 dark:border-red-900 dark:bg-red-950 dark:text-red-400">
+          {intentError}
+        </p>
+      )}
+
+      {checkoutSecret ? (
+        <div className="rounded-md border border-border bg-card p-4 sm:p-5">
+          <p className="mb-4 text-sm font-semibold text-foreground">Subscribe to {checkoutPlanName}</p>
+          <CheckoutForm
+            clientSecret={checkoutSecret}
+            onCancel={() => {
+              closeCheckout();
+              router.push('/billing/cancelled');
+            }}
+            onSuccess={() => {
+              closeCheckout();
+              queryClient.invalidateQueries({ queryKey: ['subscription', orgId] });
+              router.push('/billing/success');
+            }}
+          />
         </div>
-      </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {PLANS.map((plan) => {
+            const isCurrent = currentPlan === plan.key;
+            const notConfigured = !plan.priceId;
+
+            return (
+              <div
+                key={plan.key}
+                className={`relative rounded-md border p-5 ${
+                  plan.key === 'STARTER' ? 'border-2 border-foreground' : 'border-border'
+                } bg-card`}
+              >
+                {plan.badge && (
+                  <span className="mb-2 inline-block rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background">
+                    {plan.badge}
+                  </span>
+                )}
+                {isCurrent && (
+                  <span className="mb-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    Current plan
+                  </span>
+                )}
+                <p className="text-lg font-semibold text-foreground">{plan.name}</p>
+                <p className="text-sm text-muted-foreground">{plan.tagline}</p>
+                <p className="mt-3 text-3xl font-bold text-foreground">
+                  {plan.price}
+                  {plan.price !== 'Custom' && <span className="text-sm font-normal text-muted-foreground">/month</span>}
+                </p>
+                <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+                  {plan.features.map((f) => (
+                    <li key={f}>• {f}</li>
+                  ))}
+                </ul>
+                <button
+                  onClick={() => startCheckout(plan.priceId, plan.key, plan.name)}
+                  disabled={isCurrent || notConfigured || startingPlan === plan.key}
+                  className="mt-5 w-full rounded-md bg-muted px-4 py-2.5 text-sm font-medium text-foreground enabled:bg-primary enabled:text-primary-foreground disabled:opacity-50"
+                >
+                  {isCurrent
+                    ? 'Current plan'
+                    : notConfigured
+                    ? 'Not configured'
+                    : startingPlan === plan.key
+                    ? 'Starting...'
+                    : `Upgrade to ${plan.name}`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

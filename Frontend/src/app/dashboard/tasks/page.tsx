@@ -73,14 +73,14 @@ export default function TasksPage() {
         <h1 className="text-xl font-bold sm:text-2xl">Tasks</h1>
         <button
           onClick={() => setModalOpen(true)}
-          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white sm:justify-start sm:py-2"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           New Task
         </button>
       </div>
 
-      {isLoading && <p className="text-gray-400">Loading tasks...</p>}
+      {isLoading && <p className="text-muted-foreground">Loading tasks...</p>}
 
       {tasks && (
         <>
@@ -89,7 +89,7 @@ export default function TasksPage() {
             <select
               value={mobileStatus}
               onChange={(e) => setMobileStatus(e.target.value as Task['status'])}
-              className="mb-3 w-full rounded-md border bg-white px-3 py-2.5 text-sm font-medium"
+              className="mb-3 w-full rounded-md border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground"
             >
               {columns.map((col) => {
                 const count = tasks.filter((t) => t.status === col.status).length;
@@ -103,16 +103,16 @@ export default function TasksPage() {
 
             <div className="space-y-2">
               {mobileTasks.map((task) => (
-                <div key={task.id} className="rounded-md border bg-white p-3">
+                <div key={task.id} className="rounded-md border border-border bg-card p-3">
                   <TaskCard task={task} onDragStart={handleDragStart} onDelete={handleDelete} />
-                  <div className="mt-2 flex items-center gap-2 border-t pt-2">
-                    <span className="text-xs text-gray-400">Move to:</span>
+                  <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
+                    <span className="text-xs text-muted-foreground">Move to:</span>
                     <select
                       value={task.status}
                       onChange={(e) =>
                         statusMutation.mutate({ taskId: task.id, status: e.target.value as Task['status'] })
                       }
-                      className="flex-1 rounded-md border px-2 py-1 text-xs"
+                      className="flex-1 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
                     >
                       {columns.map((col) => (
                         <option key={col.status} value={col.status}>
@@ -124,15 +124,15 @@ export default function TasksPage() {
                 </div>
               ))}
               {mobileTasks.length === 0 && (
-                <p className="rounded-md border bg-white py-6 text-center text-xs text-gray-400">
+                <p className="rounded-md border border-border bg-card py-6 text-center text-xs text-muted-foreground">
                   No tasks in this column
                 </p>
               )}
             </div>
           </div>
 
-          {/* Desktop: drag-and-drop board (unchanged) */}
-          <div className="hidden gap-4 overflow-x-auto pb-4 sm:flex">
+          {/* Desktop: board */}
+          <div className="hidden grid-cols-3 gap-4 pb-4 sm:grid">
             {columns.map((col) => {
               const colTasks = tasks.filter((t) => t.status === col.status);
               return (
@@ -144,20 +144,20 @@ export default function TasksPage() {
                   }}
                   onDragLeave={() => setDragOverStatus(null)}
                   onDrop={(e) => handleDrop(e, col.status)}
-                  className={`w-64 flex-shrink-0 rounded-md border bg-gray-50 p-3 ${
-                    dragOverStatus === col.status ? 'ring-2 ring-black' : ''
+                  className={`rounded-md border border-border bg-muted p-3 ${
+                    dragOverStatus === col.status ? 'ring-2 ring-primary' : ''
                   }`}
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-gray-700">{col.label}</h3>
-                    <span className="text-xs text-gray-400">{colTasks.length}</span>
+                    <h3 className="text-sm font-semibold text-foreground">{col.label}</h3>
+                    <span className="text-xs text-muted-foreground">{colTasks.length}</span>
                   </div>
                   <div className="space-y-2">
                     {colTasks.map((task) => (
                       <TaskCard key={task.id} task={task} onDragStart={handleDragStart} onDelete={handleDelete} />
                     ))}
                     {colTasks.length === 0 && (
-                      <p className="py-4 text-center text-xs text-gray-300">No tasks</p>
+                      <p className="py-4 text-center text-xs text-muted-foreground/60">No tasks</p>
                     )}
                   </div>
                 </div>

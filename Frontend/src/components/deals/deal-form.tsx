@@ -52,17 +52,27 @@ export function DealForm({
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <div>
         <label className="mb-1 block text-sm font-medium">Title</label>
-        <input {...register('title')} className="w-full rounded-md border px-3 py-2" />
-        {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>}
+        <input
+          {...register('title')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
+        {errors.title && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.title.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Value ($)</label>
-        <input type="number" {...register('value')} className="w-full rounded-md border px-3 py-2" />
-        {errors.value && <p className="mt-1 text-sm text-red-600">{errors.value.message}</p>}
+        <input
+          type="number"
+          {...register('value')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
+        {errors.value && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.value.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Stage</label>
-        <select {...register('stageId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('stageId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           {[...stages].sort((a, b) => a.order - b.order).map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -72,7 +82,10 @@ export function DealForm({
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Customer</label>
-        <select {...register('customerId')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('customerId')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="">— None —</option>
           {customers?.map((c) => (
             <option key={c.id} value={c.id}>
@@ -84,7 +97,7 @@ export function DealForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Creating...' : 'Create Deal'}
       </button>

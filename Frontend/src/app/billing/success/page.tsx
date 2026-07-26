@@ -7,6 +7,7 @@ import { CheckCircle2 } from 'lucide-react';
 export default function BillingSuccessPage() {
   const router = useRouter();
   const params = useSearchParams();
+  const paymentIntentId = params.get('payment_intent');
   const sessionId = params.get('session_id');
 
   useEffect(() => {
@@ -17,17 +18,19 @@ export default function BillingSuccessPage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-8 text-center text-foreground">
       <CheckCircle2 className="h-16 w-16 text-green-500" />
       <h1 className="text-2xl font-bold">Payment successful!</h1>
-      <p className="max-w-md text-gray-500">
+      <p className="max-w-md text-muted-foreground">
         Your subscription is being activated. This may take a few seconds while we
         confirm with Stripe.
       </p>
-      {sessionId && (
-        <p className="text-xs text-gray-300">Session: {sessionId}</p>
+      {(paymentIntentId || sessionId) && (
+        <p className="text-xs text-muted-foreground/60">
+          Reference: {paymentIntentId ?? sessionId}
+        </p>
       )}
-      <p className="text-sm text-gray-400">Redirecting you back to Settings...</p>
+      <p className="text-sm text-muted-foreground">Redirecting you back to Settings...</p>
     </main>
   );
 }

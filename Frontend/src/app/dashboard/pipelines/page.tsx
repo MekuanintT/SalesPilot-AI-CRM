@@ -60,28 +60,28 @@ export default function PipelinesPage() {
           value={newPipelineName}
           onChange={(e) => setNewPipelineName(e.target.value)}
           placeholder="New pipeline name..."
-          className="flex-1 rounded-md border px-3 py-2.5 text-sm sm:py-2"
+          className="flex-1 rounded-md border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground sm:py-2"
         />
         <button
           onClick={() => newPipelineName.trim() && createPipelineMutation.mutate(newPipelineName)}
           disabled={createPipelineMutation.isPending}
-          className="flex items-center justify-center gap-2 rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 sm:justify-start sm:py-2"
+          className="flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50 sm:justify-start sm:py-2"
         >
           <Plus className="h-4 w-4" />
           Create Pipeline
         </button>
       </div>
 
-      {isLoading && <p className="text-gray-400">Loading...</p>}
+      {isLoading && <p className="text-muted-foreground">Loading...</p>}
 
       <div className="space-y-4">
         {pipelines?.map((pipeline) => (
-          <div key={pipeline.id} className="rounded-md border bg-white p-3 sm:p-4">
+          <div key={pipeline.id} className="rounded-md border border-border bg-card p-3 sm:p-4">
             <div className="mb-3 flex items-start justify-between gap-2">
               <h2 className="min-w-0 font-semibold">
                 <span className="break-words">{pipeline.name}</span>
                 {pipeline.isDefault && (
-                  <span className="ml-2 inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">
+                  <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
                     default
                   </span>
                 )}
@@ -91,7 +91,7 @@ export default function PipelinesPage() {
                   if (confirm(`Delete pipeline "${pipeline.name}"?`))
                     deletePipelineMutation.mutate(pipeline.id);
                 }}
-                className="flex-shrink-0 text-gray-400 hover:text-red-600"
+                className="flex-shrink-0 text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -103,23 +103,23 @@ export default function PipelinesPage() {
                 .map((stage) => (
                   <div
                     key={stage.id}
-                    className="flex items-center gap-2 rounded-full border bg-gray-50 px-3 py-1 text-sm"
+                    className="flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-sm"
                   >
                     <span>{stage.name}</span>
-                    {stage.isWon && <span className="text-xs text-green-600">won</span>}
-                    {stage.isLost && <span className="text-xs text-red-600">lost</span>}
+                    {stage.isWon && <span className="text-xs text-green-600 dark:text-green-400">won</span>}
+                    {stage.isLost && <span className="text-xs text-red-600 dark:text-red-400">lost</span>}
                     <button
                       onClick={() =>
                         deleteStageMutation.mutate({ pipelineId: pipeline.id, stageId: stage.id })
                       }
-                      className="text-gray-400 hover:text-red-600"
+                      className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
                   </div>
                 ))}
               {pipeline.stages.length === 0 && (
-                <p className="text-sm text-gray-400">No stages yet — add one below.</p>
+                <p className="text-sm text-muted-foreground">No stages yet — add one below.</p>
               )}
             </div>
 
@@ -130,7 +130,7 @@ export default function PipelinesPage() {
                   setStageInputs((prev) => ({ ...prev, [pipeline.id]: e.target.value }))
                 }
                 placeholder="New stage name..."
-                className="flex-1 rounded-md border px-3 py-2 text-sm sm:py-1.5"
+                className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground sm:py-1.5"
               />
               <button
                 onClick={() => {
@@ -143,7 +143,7 @@ export default function PipelinesPage() {
                   });
                   setStageInputs((prev) => ({ ...prev, [pipeline.id]: '' }));
                 }}
-                className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-gray-50 sm:py-1.5"
+                className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-muted sm:py-1.5"
               >
                 Add Stage
               </button>
@@ -151,7 +151,7 @@ export default function PipelinesPage() {
           </div>
         ))}
         {!isLoading && pipelines?.length === 0 && (
-          <p className="text-gray-400">No pipelines yet — create one above.</p>
+          <p className="text-muted-foreground">No pipelines yet — create one above.</p>
         )}
       </div>
     </div>

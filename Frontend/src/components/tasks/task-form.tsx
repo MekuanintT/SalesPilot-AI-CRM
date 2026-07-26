@@ -35,12 +35,18 @@ export function TaskForm({
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <div>
         <label className="mb-1 block text-sm font-medium">Title</label>
-        <input {...register('title')} className="w-full rounded-md border px-3 py-2" />
-        {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>}
+        <input
+          {...register('title')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground"
+        />
+        {errors.title && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.title.message}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Priority</label>
-        <select {...register('priority')} className="w-full rounded-md border px-3 py-2">
+        <select
+          {...register('priority')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        >
           <option value="LOW">Low</option>
           <option value="MEDIUM">Medium</option>
           <option value="HIGH">High</option>
@@ -49,12 +55,16 @@ export function TaskForm({
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium">Due date</label>
-        <input type="date" {...register('dueDate')} className="w-full rounded-md border px-3 py-2" />
+        <input
+          type="date"
+          {...register('dueDate')}
+          className="w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+        />
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
       >
         {submitting ? 'Creating...' : 'Create Task'}
       </button>
